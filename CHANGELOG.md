@@ -15,6 +15,9 @@ move in step.
   toolchain fixes), golang.org/x/crypto v0.58.0 to v0.59.0,
   golang.org/x/sys v0.49.0 to v0.50.0, golang.org/x/term v0.47.0 to v0.48.0.
   The `go 1.26.0` floor is unchanged.
+- Pins, again: toolchain go1.27.4 to go1.27.5, golang.org/x/crypto v0.59.0
+  to v0.61.0, golang.org/x/sys v0.50.0 to v0.51.0, golang.org/x/term v0.48.0
+  to v0.49.0.
 
 ## [1.2.0] - 2026-10-26
 
