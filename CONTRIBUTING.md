@@ -25,7 +25,8 @@ is big".
    TPM and YubiKey paths on hardware before anything is released.
 4. Sign off each commit (`git commit -s`) to certify the
    [Developer Certificate of Origin](https://developercertificate.org/). CI
-   checks for the `Signed-off-by` line.
+   checks for the `Signed-off-by` line on every commit except merge commits,
+   so GitHub's "Update branch" button is safe to use.
 5. Review: the maintainer reviews every pull request, and `main` only
    accepts pull requests that have that review, green checks and no open
    review threads. Force pushes and direct pushes are refused by the

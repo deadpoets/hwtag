@@ -10,9 +10,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Merge commits are skipped. GitHub's "Update branch" button merges main
+      # into the pull request without a sign-off, and the ruleset on main
+      # requires a branch to be up to date, so the button would otherwise
+      # always fail this required check. Such a merge brings in only commits
+      # that were checked when they reached main, and squash merging keeps it
+      # out of main's history. A merge that resolves conflicts does carry new
+      # lines; the maintainer's review of the pull request's diff covers them.
       - run: |
           bad=0
-          for c in $(git rev-list "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"); do
+          for c in $(git rev-list --no-merges "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"); do
             git log -1 --format=%B "$c" | grep -q '^Signed-off-by: .* <.*@.*>$' || { echo "missing Signed-off-by: $c"; bad=1; }
           done
           exit $bad
