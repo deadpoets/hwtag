@@ -182,6 +182,7 @@ func RunPlugin(cmd *cobra.Command, args []string) error {
 					return nil, fmt.Errorf("failed displaying message: %v", err)
 				}
 			}
+			//lint:ignore SA1019 a TPM key is P-256; there is no post-quantum recipient to return.
 			return tag.NewClassicRecipient(data)
 		})
 		if exitCode := p.RecipientV1(); exitCode != 0 {

@@ -27,7 +27,10 @@ func NewTPMTagIdentity(tpm transport.TPMCloser, pin func() ([]byte, error), iden
 var _ age.Identity = &TPMTagIdentity{}
 
 func (t *TPMTagIdentity) unwrap(block *age.Stanza) ([]byte, error) {
-	if block.Type != "p256tag" {
+	// age 1.4 writes p256tagv2, whose tag hashes the whole recipient; p256tag
+	// truncated that hash, which let files for the same recipient be linked.
+	// Both go to the same key, and p256tag stays for files that already exist.
+	if block.Type != "p256tag" && block.Type != "p256tagv2" {
 		return nil, age.ErrIncorrectIdentity
 	}
 	// The same checks as age's reference p256tag identity: exactly two
@@ -59,7 +62,11 @@ func (t *TPMTagIdentity) unwrap(block *age.Stanza) ([]byte, error) {
 		return nil, fmt.Errorf("unwrap: failed to get recipient from identity %v", err)
 	}
 
-	itag, err := rsp.Tag(sessionKey)
+	computeTag := rsp.Tag
+	if block.Type == "p256tagv2" {
+		computeTag = rsp.TagV2
+	}
+	itag, err := computeTag(sessionKey)
 	if err != nil {
 		return nil, fmt.Errorf("unwrap: failed to get tag from recipient: %v", err)
 	}
@@ -87,7 +94,9 @@ func (t *TPMTagIdentity) unwrap(block *age.Stanza) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to unwrap file key: %v", err)
 	}
-	r, err := hpke.NewRecipient(sessionKey, k, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), []byte("age-encryption.org/p256tag"))
+	// The HPKE info names the stanza type, so a stanza relabelled from one
+	// version to the other does not open.
+	r, err := hpke.NewRecipient(sessionKey, k, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), []byte("age-encryption.org/"+block.Type))
 	kx.Wipe()
 	if err != nil {
 		return nil, fmt.Errorf("failed to unwrap file key: %v", err)
