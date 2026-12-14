@@ -13,12 +13,18 @@ jobs:
           go-version-file: go.mod
       - name: Install pcsclite (piv-go needs it on Linux)
         run: sudo apt-get update && sudo apt-get install -y libpcsclite-dev
-      - name: Install age (the script tests exec it; 1.3+ for age1tag1 recipients)
+      - name: Install age (the script tests exec it; 1.4 writes p256tagv2 stanzas)
         run: |
-          go install filippo.io/age/cmd/age@v1.3.2
+          go install filippo.io/age/cmd/age@v1.4.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Tests with the simulator and the race detector
         run: CGO_ENABLED=1 go test -race -tags agetpmsim ./...
+      # age 1.3 wrote p256tag stanzas, and files made with it must keep
+      # decrypting. The run above only covers what age 1.4 writes.
+      - name: Script tests again with age 1.3.2 (p256tag stanzas)
+        run: |
+          GOBIN="$RUNNER_TEMP/age-1.3" go install filippo.io/age/cmd/age@v1.3.2
+          PATH="$RUNNER_TEMP/age-1.3:$PATH" CGO_ENABLED=1 go test -count=1 -tags agetpmsim -run '^TestPlugin$' ./cmd/age-plugin-tpm
       - name: Tests as the production build sees them (no simulator, no cgo; ykpiv needs cgo on Linux)
         run: CGO_ENABLED=0 go test ./plugin
       - name: Fuzz seeds and corpus
@@ -60,9 +66,9 @@ jobs:
         run: |
           /c/msys64/usr/bin/pacman -S --noconfirm --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-openssl
           cygpath -w /c/msys64/mingw64/bin >> "$GITHUB_PATH"
-      - name: Install age (the script tests exec it; 1.3+ for age1tag1 recipients)
+      - name: Install age (the script tests exec it; 1.4 writes p256tagv2 stanzas)
         run: |
-          go install filippo.io/age/cmd/age@v1.3.2
+          go install filippo.io/age/cmd/age@v1.4.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Tests as the production build sees them (no cgo; ykpiv is pure Go on Windows)
         run: CGO_ENABLED=0 go test ./plugin ./ykpiv ./internal/...
