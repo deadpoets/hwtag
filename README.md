@@ -14,6 +14,13 @@ Encryption needs no plugin: `age -r age1tag1…` does it with stock age. Only
 decryption goes through these binaries, and the only thing the hardware ever
 does is one ECDH.
 
+age 1.4 and rage 0.13 write a new stanza, `p256tagv2`, for the same
+recipients; age 1.3 wrote `p256tag`. hwtag decrypts both with the same key,
+so no identity has to be made again; releases up to 1.2.0 cannot decrypt
+files made with age 1.4. age 1.4 also warns when it encrypts to an
+`age1tag1…` recipient, because P-256 is not post-quantum. hwtag has no
+post-quantum recipient.
+
 ## Origin and credit
 
 hwtag is a fork of [age-plugin-tpm](https://github.com/Foxboron/age-plugin-tpm)

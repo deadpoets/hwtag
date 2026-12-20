@@ -109,6 +109,9 @@ func (i *Identity) Recipient() (*tag.Recipient, error) {
 	if err != nil {
 		return nil, err
 	}
+	// age 1.4 deprecates P-256 recipients because they are not post-quantum.
+	// The PIV key is P-256, so that is the recipient it can have.
+	//lint:ignore SA1019 the PIV key is P-256; see the comment above.
 	return tag.NewClassicRecipient(c)
 }
 
@@ -123,7 +126,16 @@ func (i *Identity) Unwrap(ss []*age.Stanza) ([]byte, error) {
 		return nil, err
 	}
 	for _, s := range ss {
-		if s.Type != "p256tag" {
+		// age 1.4 writes p256tagv2, whose tag hashes the whole recipient;
+		// p256tag truncated that hash, which let files for the same
+		// recipient be linked. Both go to the same key, and p256tag stays
+		// for files that already exist.
+		computeTag := rcpt.Tag
+		switch s.Type {
+		case "p256tagv2":
+			computeTag = rcpt.TagV2
+		case "p256tag":
+		default:
 			continue
 		}
 		if len(s.Args) != 2 {
@@ -147,11 +159,11 @@ func (i *Identity) Unwrap(ss []*age.Stanza) ([]byte, error) {
 			return nil, fmt.Errorf("invalid encrypted file key length: %d", len(s.Body))
 		}
 
-		expTag, err := rcpt.Tag(enc)
+		expTag, err := computeTag(enc)
 		if err != nil {
 			return nil, fmt.Errorf("failed to compute tag: %v", err)
 		}
-		// Not ours: another p256tag recipient of the same file, such as a
+		// Not ours: another tagged recipient of the same file, such as a
 		// TPM. Keep looking, as age's own loop does; ErrIncorrectIdentity is
 		// for when no stanza matches at all.
 		if subtle.ConstantTimeCompare(tagArg, expTag[:4]) != 1 {
@@ -181,7 +193,9 @@ func (i *Identity) Unwrap(ss []*age.Stanza) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to unwrap file key: %v", err)
 		}
-		r, err := hpke.NewRecipient(enc, k, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), []byte("age-encryption.org/p256tag"))
+		// The HPKE info names the stanza type, so a stanza relabelled from
+		// one version to the other does not open.
+		r, err := hpke.NewRecipient(enc, k, hpke.HKDFSHA256(), hpke.ChaCha20Poly1305(), []byte("age-encryption.org/"+s.Type))
 		wkx.Wipe()
 		if err != nil {
 			return nil, fmt.Errorf("failed to unwrap file key: %v", err)

@@ -22,6 +22,9 @@ func NewTagRecipientFromBytes(s []byte) (*tag.Recipient, error) {
 }
 
 func NewTagRecipient(ecc *ecdh.PublicKey) (*tag.Recipient, error) {
+	// age 1.4 deprecates P-256 recipients because they are not post-quantum.
+	// A TPM 2.0 has no ML-KEM, so P-256 is the recipient this key can have.
+	//lint:ignore SA1019 the TPM key is P-256; see the comment above.
 	return tag.NewClassicRecipient(MarshalCompressedEC(ecc))
 }
 

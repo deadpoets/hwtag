@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.4
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	filippo.io/hpke v0.4.0
 	filippo.io/nistec v0.0.4
 	github.com/go-piv/piv-go/v2 v2.6.0
