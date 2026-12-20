@@ -10,7 +10,15 @@ move in step.
 
 ## [Unreleased]
 
+### Added
+- Both plugins decrypt `p256tagv2` stanzas, which age 1.4 and rage 0.13 write
+  for `age1tag1…` recipients. Releases up to 1.2.0 cannot decrypt files made
+  with those versions. `p256tag` stanzas from age 1.3 still decrypt, with the
+  same keys; no identity has to be made again.
+
 ### Changed
+- Pins: filippo.io/age v1.3.2 to v1.4.0, which provides the `p256tagv2` tag.
+  Recipients that hwtag hands to age now wrap as `p256tagv2`.
 - Pins: toolchain go1.27.3 to go1.27.4 (a Go security release, mostly
   toolchain fixes), golang.org/x/crypto v0.58.0 to v0.59.0,
   golang.org/x/sys v0.49.0 to v0.50.0, golang.org/x/term v0.47.0 to v0.48.0.

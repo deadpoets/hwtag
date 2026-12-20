@@ -11,6 +11,7 @@ import (
 
 	"filippo.io/age"
 	"filippo.io/age/plugin"
+	"github.com/deadpoets/hwtag/internal/tagtest"
 	"github.com/google/go-tpm/tpm2"
 )
 
@@ -104,7 +105,11 @@ func FuzzUnwrapStanza(f *testing.F) {
 	f.Add(ss[0].Type, ss[0].Args[0], ss[0].Args[1], ss[0].Body)
 	old, _ := id.TPMRecipient().Wrap(make([]byte, 16))
 	f.Add(old[0].Type, old[0].Args[0], old[0].Args[1], old[0].Body)
+	if v1, err := tagtest.LegacyStanza(r, id.Publickey(), make([]byte, 16)); err == nil {
+		f.Add(v1.Type, v1.Args[0], v1.Args[1], v1.Body)
+	}
 	f.Add("p256tag", "", "", []byte{})
+	f.Add("p256tagv2", "", "", []byte{})
 	f.Add("tpm-ecc", "AAAA", "", []byte{})
 	f.Fuzz(func(t *testing.T, typ, a0, a1 string, body []byte) {
 		id.Callbacks(nil, nopTPM{}, func() ([]byte, error) { return []byte("1234"), nil })

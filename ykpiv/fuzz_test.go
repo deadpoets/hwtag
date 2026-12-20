@@ -37,14 +37,18 @@ func FuzzUnwrap(f *testing.F) {
 	i := newIdentity(f)
 	ss := wrapTo(f, i)
 	f.Add(ss[0].Type, ss[0].Args[0], ss[0].Args[1], ss[0].Body)
+	old := legacyTo(f, i)
+	f.Add(old[0].Type, old[0].Args[0], old[0].Args[1], old[0].Body)
 	f.Add("p256tag", "", "", []byte{})
+	f.Add("p256tagv2", "", "", []byte{})
 	f.Add("x25519", "AAAA", "AAAA", []byte{})
 	f.Fuzz(func(t *testing.T, typ, a0, a1 string, body []byte) {
 		asked := false
 		i.PIN = func() (string, error) { asked = true; return "", errors.New("stop") }
 		s := &age.Stanza{Type: typ, Args: []string{a0, a1}, Body: body}
 		_, err := i.Unwrap([]*age.Stanza{s})
-		if asked && !(typ == ss[0].Type && a0 == ss[0].Args[0] && a1 == ss[0].Args[1]) {
+		ours := func(s *age.Stanza) bool { return typ == s.Type && a0 == s.Args[0] && a1 == s.Args[1] }
+		if asked && !ours(ss[0]) && !ours(old[0]) {
 			t.Fatalf("PIN asked for a stanza that is not ours: %v", err)
 		}
 	})
