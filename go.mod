@@ -8,7 +8,7 @@ require (
 	filippo.io/age v1.4.0
 	filippo.io/hpke v0.4.0
 	filippo.io/nistec v0.0.4
-	github.com/go-piv/piv-go/v2 v2.6.0
+	github.com/go-piv/piv-go/v2 v2.7.0
 	github.com/google/go-tpm v0.9.8
 	github.com/google/go-tpm-tools v0.4.11
 	github.com/rogpeppe/go-internal v1.16.0
